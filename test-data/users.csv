@@ -1,0 +1,9 @@
+username,password,role,tenant
+learner1@dev.learnonplatform.com,Learner@1234,learner,etihad
+learner2@dev.learnonplatform.com,Learner@1234,learner,etihad
+learner3@dev.learnonplatform.com,Learner@1234,learner,etihad
+learner4@dev.learnonplatform.com,Learner@1234,learner,etihad
+learner5@dev.learnonplatform.com,Learner@1234,learner,etihad
+manager1@dev.learnonplatform.com,Manager@1234,manager,etihad
+manager2@dev.learnonplatform.com,Manager@1234,manager,etihad
+admin@dev.learnonplatform.com,Admin@1234,admin,etihad

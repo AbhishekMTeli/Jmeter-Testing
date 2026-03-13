@@ -1,0 +1,14 @@
+# JMeter output
+results/*.jtl
+reports/*/
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+
+# Logs
+*.log
+jmeter.log
