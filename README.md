@@ -1,17 +1,17 @@
-# JMeter SDET Load Testing Framework
+# JMeter Performance Testing Framework
 
 ![JMeter](https://img.shields.io/badge/Apache%20JMeter-5.6+-D22128?style=flat&logo=apache&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-11%2B-007396?style=flat&logo=java&logoColor=white)
 ![Groovy](https://img.shields.io/badge/Groovy-JSR223-4298B8?style=flat&logo=apachegroovy&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat)
 
-> A production-ready, SDET-level **Apache JMeter** performance testing framework — fully parameterised, CSV-driven, and CI/CD ready. Built to simulate real-world user workflows on enterprise LMS (Learning Management System) platforms.
+A production-ready **Apache JMeter** performance testing framework — fully parameterised, CSV-driven, and CI/CD ready. Built to simulate real-world user workflows on enterprise LMS (Learning Management System) platforms.
 
 ---
 
-## What This Framework Does
+## Overview
 
-This is not a basic record-and-playback JMeter script. It is a **complete SDET performance testing solution** that includes:
+This framework goes beyond basic record-and-playback. It is a structured, maintainable performance testing solution that covers:
 
 - **Environment portability** — switch between Dev / Staging / Prod with a single argument
 - **Data-driven testing** — users, courses, and exams loaded from CSV files
@@ -23,7 +23,7 @@ This is not a basic record-and-playback JMeter script. It is a **complete SDET p
 
 ---
 
-## Tested Workflow Coverage
+## Workflow Coverage
 
 | # | Transaction | Method | Assertions |
 |---|-------------|--------|------------|
@@ -43,7 +43,7 @@ This is not a basic record-and-playback JMeter script. It is a **complete SDET p
 ## Project Structure
 
 ```
-Jmeter-Testing/
+JMeter-Performance-Testing/
 ├── config/
 │   ├── dev.properties          # Dev environment config
 │   ├── staging.properties      # Staging environment config
@@ -63,10 +63,11 @@ Jmeter-Testing/
 
 ---
 
-## How to Run
+## Getting Started
 
 ### Prerequisites
-- Apache JMeter 5.6+ installed
+
+- Apache JMeter 5.6+
 - Java 11 or 17
 - `JMETER_HOME` environment variable set
 
@@ -74,17 +75,17 @@ Jmeter-Testing/
 export JMETER_HOME=/usr/local/apache-jmeter
 ```
 
-### Run Test
+### Run a Test
 
 ```bash
-# Against Dev
+# Dev environment
 ./scripts/run-test.sh dev LearnOn_SDET_LoadTest
 
-# Against Staging
+# Staging environment
 ./scripts/run-test.sh staging LearnOn_SDET_LoadTest
 ```
 
-### Generate HTML Report from JTL
+### Generate HTML Report from a JTL File
 
 ```bash
 ./scripts/generate-report.sh results/staging_20240115_143000.jtl
@@ -94,7 +95,7 @@ export JMETER_HOME=/usr/local/apache-jmeter
 
 ## Environment Configuration
 
-All settings externalised — zero hardcoded values in the JMX file.
+All settings are externalised — no hardcoded values in the test plan.
 
 | Property           | Dev   | Staging | Prod  |
 |--------------------|-------|---------|-------|
@@ -103,29 +104,31 @@ All settings externalised — zero hardcoded values in the JMX file.
 | `duration` (s)     | 60    | 300     | 120   |
 | `response_timeout` | 10s   | 15s     | 20s   |
 
+> Production is configured for smoke testing only — conservative thread count and read-only operations.
+
 ---
 
 ## Test Plan Architecture
 
 ```
-[setUp]   → Login → Groovy: Extract & store token globally
-[TG-01]   → Inject Token → Gaussian Think Time → Transactions 1–6
-[tearDown]→ Logout
-[Listeners] → Summary Report → results/*.jtl → Auto HTML Dashboard
+[setUp]    → Login → Extract & store auth token globally (Groovy)
+[TG-01]    → Inject Token → Gaussian Think Time → Transactions 1–9
+[tearDown] → Logout
+[Listeners]→ Summary Report → results/*.jtl → Auto HTML Dashboard
 ```
 
-### Key SDET Patterns Applied
+### Design Patterns Used
 
-| Pattern | Implementation |
-|---------|---------------|
-| No hardcoded values | `${__P(property, default)}` throughout |
+| Pattern | How It Is Applied |
+|---------|-------------------|
+| No hardcoded values | `${__P(property, default)}` for all config |
 | CSV parameterisation | `CSVDataSet` with `shareMode.all`, recycle enabled |
-| Auth token sharing | `props.put("ACCESS_TOKEN", token)` via Groovy in setUp TG |
-| Realistic behaviour | `GaussianRandomTimer` with configurable min/max |
-| Clean test lifecycle | `SetupThreadGroup` → main TGs → `PostThreadGroup` |
+| Auth token sharing | Groovy stores token in `props` — accessible by all threads |
+| Realistic user behaviour | `GaussianRandomTimer` with configurable min/max think time |
+| Clean test lifecycle | `SetupThreadGroup` → main thread groups → `PostThreadGroup` |
 | Response validation | `ResponseAssertion` + `DurationAssertion` + `JSONPathAssertion` |
-| Business logic checks | `JSR223PostProcessor` (Groovy) for score validation |
-| Structured reporting | Transaction Controllers → clean dashboard grouping |
+| Business logic checks | `JSR223PostProcessor` (Groovy) validates exam scores |
+| Structured reporting | Transaction Controllers group requests for clean dashboards |
 
 ---
 
@@ -151,7 +154,7 @@ All settings externalised — zero hardcoded values in the JMX file.
 ```groovy
 stage('Performance Test') {
     steps {
-        sh 'export JMETER_HOME=/opt/jmeter && ./scripts/run-test.sh staging LearnOn_SDET_LoadTest'
+        sh './scripts/run-test.sh staging LearnOn_SDET_LoadTest'
         publishHTML(target: [reportDir: 'reports', reportFiles: 'index.html'])
     }
 }
@@ -159,24 +162,8 @@ stage('Performance Test') {
 
 ---
 
-## Skills Demonstrated
+## Author
 
-`Apache JMeter` `Performance Testing` `Load Testing` `SDET` `Test Automation`
-`Groovy / JSR223` `CSV Data-Driven Testing` `API Testing` `CI/CD Integration`
-`Shell Scripting` `GitHub Actions` `Jenkins` `HTML Reporting` `REST APIs`
+**Abhishek** — Performance Testing & Test Automation
 
----
-
-## About
-
-Built by an **SDET (Software Development Engineer in Test)** with hands-on experience in:
-- Enterprise performance testing for LMS and SaaS platforms
-- End-to-end test automation (functional + non-functional)
-- Designing scalable test frameworks from scratch
-- CI/CD pipeline integration for continuous performance monitoring
-
-📬 Available for freelance engagements on [Upwork](https://www.upwork.com)
-
----
-
-*Framework Version: 2.0 | JMeter 5.6+ | Java 11+*
+`Apache JMeter` `Load Testing` `API Testing` `Groovy` `CI/CD` `Shell Scripting` `GitHub Actions` `Jenkins`
